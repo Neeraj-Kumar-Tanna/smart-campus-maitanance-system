@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BVRIT Campus Maintenance System</title>
+
+    <!-- Modern Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="/static/css/style.css">
+
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <span class="logo-icon">🏢</span>
+                <h1>BVRIT Smart Campus Maintenance System</h1>
+            </div>
+            <div class="user-info" id="user-info"
+                style="display: none; align-items: center; gap: 1rem; position: relative;">
+                <div style="display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2;">
+                    <span id="user-name" style="font-weight: 500; font-size: 0.9rem;">John Doe</span>
+                    <span id="user-role"
+                        style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px;">Student</span>
+                </div>
+
+                <!-- Profile Avatar Circle -->
+                <div id="profile-avatar"
+                    style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-color), var(--primary-hover)); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 1.1rem; cursor: pointer; box-shadow: var(--shadow-sm); user-select: none; transition: transform 0.2s, box-shadow 0.2s;"
+                    onclick="toggleProfileDropdown(event)"
+                    onmouseover="this.style.transform='scale(1.05)'; this.style.boxShadow='var(--shadow-md)';"
+                    onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='var(--shadow-sm)';">
+                    JD
+                </div>
+
+                <!-- Dropdown Menu -->
+                <div id="profile-dropdown" class="glass-panel"
+                    style="display: none; position: absolute; top: 110%; right: 0; min-width: 200px; padding: 0.5rem; z-index: 1000; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1); border-radius: 0.5rem; flex-direction: column; gap: 0.25rem; animation: fadeIn 0.2s ease-out;">
+                    <button class="btn-dropdown-item" onclick="alert('View Profile feature coming soon!')">View
+                        Profile</button>
+                    <button class="btn-dropdown-item" onclick="alert('Update Profile feature coming soon!')">Update
+                        Profile</button>
+                    <button class="btn-dropdown-item" onclick="openChangePasswordModal()">Change Password</button>
+                    <div style="height: 1px; background: var(--border-color); margin: 0.25rem 0;"></div>
+                    <button class="btn-dropdown-item" id="logout-btn"
+                        style="color: var(--danger); font-weight: 500;">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main id="main-content">
+            <!-- Login Section -->
+            <section id="login-section" class="view-section active">
+                <!-- Login Cards Grid -->
+                <div id="login-cards-wrapper">
+                    <div class="login-cards-container">
+                        <!-- Student / Faculty Login -->
+                        <div class="auth-card glass-panel">
+                            <h2>Student / Faculty</h2>
+                            <p class="subtitle">Raise and track campus complaints</p>
+                            <form class="login-form">
+                                <div class="form-group">
+                                    <label>Roll No / Employee ID</label>
+                                    <input type="text" name="username" required placeholder="ID">
+                                </div>
+                                <div class="form-group">
+                                    <label>Password</label>
+                                    <input type="password" name="password" required placeholder="Password">
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block mt-auto">Sign In</button>
+                            </form>
+                        </div>
+
+                        <!-- Admin Login -->
+                        <div class="auth-card glass-panel">
+                            <h2>Admin Login</h2>
+                            <p class="subtitle">Assign and manage campus tasks</p>
+                            <form class="login-form">
+                                <div class="form-group">
+                                    <label>Admin ID</label>
+                                    <input type="text" name="username" required placeholder="Admin ID">
+                                </div>
+                                <div class="form-group">
+                                    <label>Password</label>
+                                    <input type="password" name="password" required placeholder="Password">
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block mt-auto">Sign In</button>
+                            </form>
+                        </div>
+
+                        <!-- Worker Login -->
+                        <div class="auth-card glass-panel">
+                            <h2>Worker Login</h2>
+                            <p class="subtitle">View and update assigned work</p>
+                            <form class="login-form">
+                                <div class="form-group">
+                                    <label>Worker ID</label>
+                                    <input type="text" name="username" required placeholder="Worker ID">
+                                </div>
+                                <div class="form-group">
+                                    <label>Password</label>
+                                    <input type="password" name="password" required placeholder="Password">
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block mt-auto">Sign In</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Global Login Error -->
+                    <div id="login-error" class="alert alert-error"
+                        style="display: none; max-width: 500px; margin: 1rem auto; text-align: center;"></div>
+
+                    <div class="form-footer" style="margin-top: 1.5rem; text-align: center;">
+                        <p>Don't have an account? <a href="#" id="show-register">Register here</a></p>
+                    </div>
+                </div>
+
+                <!-- Registration Card -->
+                <div id="register-card" class="auth-card glass-panel compact-card"
+                    style="display: none; max-width: 650px;">
+                    <h2>Create Account</h2>
+                    <p class="subtitle" style="margin-bottom: 1rem;">Join the Smart Campus Maintenance System</p>
+                    <div id="register-error" class="alert alert-error" style="display: none;"></div>
+                    <div id="register-success" class="alert"
+                        style="display: none; background: rgba(34,197,94,0.1); color: var(--success); border: 1px solid rgba(34,197,94,0.2);">
+                    </div>
+                    <!-- Registration Tabs -->
+                    <div class="register-tabs mb-4"
+                        style="display: flex; border-bottom: 1px solid var(--border-color); margin-bottom: 1.5rem;">
+                        <button class="tab-btn active" data-target="reg-student"
+                            style="flex: 1; padding: 0.75rem; background: transparent; border: none; border-bottom: 2px solid var(--primary-color); color: var(--primary-color); font-weight: 600; font-size: 1.1rem; cursor: pointer;">Student/Faculty</button>
+                        <button class="tab-btn" data-target="reg-admin"
+                            style="flex: 1; padding: 0.75rem; background: transparent; border: none; border-bottom: 2px solid transparent; color: var(--text-secondary); font-weight: 600; font-size: 1.1rem; cursor: pointer;">Admin</button>
+                        <button class="tab-btn" data-target="reg-worker"
+                            style="flex: 1; padding: 0.75rem; background: transparent; border: none; border-bottom: 2px solid transparent; color: var(--text-secondary); font-weight: 600; font-size: 1.1rem; cursor: pointer;">Worker</button>
+                    </div>
+
+                    <!-- Student/Faculty Registration Form -->
+                    <form id="reg-student" class="compact-form register-form-section">
+                        <input type="hidden" id="rs-role" value="student">
+                        <div class="form-row">
+                            <div class="form-group flex-1">
+                                <label for="rs-username">Roll No / ID</label>
+                                <input type="text" id="rs-username" required placeholder="Enter ID">
+                            </div>
+                            <div class="form-group flex-1">
+                                <label for="rs-fullname">Full Name</label>
+                                <input type="text" id="rs-fullname" required placeholder="Enter your full name">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group flex-1">
+                                <label for="rs-email">Email Address</label>
+                                <input type="email" id="rs-email" required placeholder="Enter your email">
+                            </div>
+                            <div class="form-group flex-1">
+                                <label for="rs-dept">Department</label>
+                                <select id="rs-dept" required>
+                                    <option value="" disabled selected>Select Department</option>
+                                    <option value="CSE">CSE</option>
+                                    <option value="AI&DS">AI&DS</option>
+                                    <option value="CSM">CSM</option>
+                                    <option value="CSD">CSD</option>
+                                    <option value="ECE">ECE</option>
+                                    <option value="MECH">MECH</option>
+                                    <option value="CIVIL">CIVIL</option>
+                                    <option value="PHE">PHE</option>
+                                    <option value="BME">BME</option>
+                                    <option value="CSBS">CSBS</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="rs-password">Password</label>
+                            <div style="position: relative;">
+                                <input type="password" id="rs-password" required placeholder="Create a password"
+                                    style="padding-right: 60px;">
+                                <button type="button" class="toggle-password" data-target="rs-password"
+                                    style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--text-secondary); display: flex; align-items: center; justify-content: center;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" class="eye-icon">
+                                        <path
+                                            d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+                                        <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Register Student</button>
+                    </form>
+
+                    <!-- Admin Registration Form -->
+                    <form id="reg-admin" class="compact-form register-form-section" style="display: none;">
+                        <input type="hidden" id="ra-role" value="admin_college">
+                        <div class="form-row">
+                            <div class="form-group flex-1">
+                                <label for="ra-username">Admin ID</label>
+                                <input type="text" id="ra-username" required placeholder="Enter ID">
+                            </div>
+                            <div class="form-group flex-1">
+                                <label for="ra-fullname">Full Name</label>
+                                <input type="text" id="ra-fullname" required placeholder="Enter your full name">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group flex-1">
+                                <label for="ra-email">Email Address</label>
+                                <input type="email" id="ra-email" required placeholder="Enter your email">
+                            </div>
+                            <div class="form-group flex-1">
+                                <label for="ra-type">Admin Type</label>
+                                <select id="ra-type" required
+                                    onchange="document.getElementById('ra-role').value = this.value;">
+                                    <option value="admin_college">COLLEGE ADMIN</option>
+                                    <option value="admin_hostel">HOSTEL ADMIN</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="ra-password">Password</label>
+                            <div style="position: relative;">
+                                <input type="password" id="ra-password" required placeholder="Create a password"
+                                    style="padding-right: 60px;">
+                                <button type="button" class="toggle-password" data-target="ra-password"
+                                    style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--text-secondary); display: flex; align-items: center; justify-content: center;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" class="eye-icon">
+                                        <path
+                                            d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+                                        <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Register Admin</button>
+                    </form>
+
+                    <!-- Worker Registration Form -->
+                    <form id="reg-worker" class="compact-form register-form-section" style="display: none;">
+                        <input type="hidden" id="rw-role" value="worker">
+                        <div class="form-row">
+                            <div class="form-group flex-1">
+                                <label for="rw-username">Worker ID</label>
+                                <input type="text" id="rw-username" required placeholder="Enter ID">
+                            </div>
+                            <div class="form-group flex-1">
+                                <label for="rw-fullname">Full Name</label>
+                                <input type="text" id="rw-fullname" required placeholder="Enter your full name">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group flex-1">
+                                <label for="rw-email">Email Address</label>
+                                <input type="email" id="rw-email" required placeholder="Enter your email">
+                            </div>
+                            <div class="form-group flex-1">
+                                <label for="rw-trade">Worker Role / Trade</label>
+                                <select id="rw-trade" required>
+                                    <option value="" disabled selected>Select Trade</option>
+                                    <option value="Electrician">Electrician</option>
+                                    <option value="Plumber">Plumber</option>
+                                    <option value="Cleaner">Cleaner</option>
+                                    <option value="IT Support">IT Support</option>
+                                    <option value="Carpenter">Carpenter</option>
+                                    <option value="General Maintenance">General Maintenance</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="rw-password">Password</label>
+                            <div style="position: relative;">
+                                <input type="password" id="rw-password" required placeholder="Create a password"
+                                    style="padding-right: 60px;">
+                                <button type="button" class="toggle-password" data-target="rw-password"
+                                    style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--text-secondary); display: flex; align-items: center; justify-content: center;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" class="eye-icon">
+                                        <path
+                                            d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+                                        <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Register Worker</button>
+                    </form>
+
+                    <div class="form-footer" style="margin-top: 1.5rem; text-align: center;">
+                        <p>Already have an account? <a href="#" id="show-login">Login here</a></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Student Dashboard -->
+            <section id="student-section" class="view-section" style="display: none;">
+                <div class="dashboard-header"
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h2>My Complaints</h2>
+                    <button class="btn btn-primary" id="btn-new-complaint">+ Report Issue</button>
+                </div>
+
+                <!-- New Complaint Form -->
+                <div id="new-complaint-form" class="glass-panel"
+                    style="display: none; margin-bottom: 2rem; padding: 1.5rem;">
+                    <h3>Report an Issue</h3>
+                    <form id="complaint-form" style="margin-top: 1rem;">
+                        <div class="form-row">
+                            <div class="form-group flex-1">
+                                <label for="c-type">Issue Type</label>
+                                <select id="c-type" required>
+                                    <option value="college">College Main Building</option>
+                                    <option value="hostel">Hostel</option>
+                                </select>
+                            </div>
+                            <div class="form-group flex-1">
+                                <label for="c-category">Category</label>
+                                <select id="c-category" required>
+                                    <option value="Electrical">Electrical</option>
+                                    <option value="Plumbing">Plumbing</option>
+                                    <option value="Cleaning">Cleaning</option>
+                                    <option value="IT">IT/Network</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group flex-1">
+                                <label for="c-location">Block/Location</label>
+                                <input type="text" id="c-location" required placeholder="e.g., Block A, CS Dept">
+                            </div>
+                            <div class="form-group flex-1">
+                                <label for="c-room">Room Number (Optional)</label>
+                                <input type="text" id="c-room" placeholder="e.g., 304">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="c-desc">Description</label>
+                            <textarea id="c-desc" rows="3" required
+                                placeholder="Describe the issue in detail..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="c-photo">Upload Photo (Optional)</label>
+                            <input type="file" id="c-photo" accept="image/*"
+                                style="padding: 0.5rem; background: rgba(0,0,0,0.02); border: 1px dashed var(--border-color); border-radius: 0.5rem; width: 100%; cursor: pointer;">
+                        </div>
+                        <div style="display: flex; gap: 1rem;">
+                            <button type="submit" class="btn btn-primary">Submit Complaint</button>
+                            <button type="button" class="btn btn-outline" id="btn-cancel-complaint">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Student Statistics Summary -->
+                <div id="student-stats-container"
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                    <div class="glass-panel" style="padding: 1.5rem; text-align: center;">
+                        <span
+                            style="font-size: 0.875rem; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Total
+                            Raised</span>
+                        <strong id="stat-total" style="font-size: 2rem; color: var(--primary-color);">0</strong>
+                    </div>
+                    <div class="glass-panel" style="padding: 1.5rem; text-align: center;">
+                        <span
+                            style="font-size: 0.875rem; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Submitted</span>
+                        <strong id="stat-submitted" style="font-size: 2rem; color: var(--text-primary);">0</strong>
+                    </div>
+                    <div class="glass-panel" style="padding: 1.5rem; text-align: center;">
+                        <span
+                            style="font-size: 0.875rem; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Assigned
+                            / In Progress</span>
+                        <strong id="stat-progress" style="font-size: 2rem; color: var(--warning);">0</strong>
+                    </div>
+                    <div class="glass-panel" style="padding: 1.5rem; text-align: center;">
+                        <span
+                            style="font-size: 0.875rem; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Resolved</span>
+                        <strong id="stat-resolved" style="font-size: 2rem; color: var(--success);">0</strong>
+                    </div>
+                </div>
+
+                <div class="dashboard-content" id="student-complaints-list" style="display: grid; gap: 1rem;">
+                    <!-- Cards will be populated by JS -->
+                </div>
+            </section>
+
+            <!-- Admin Dashboard -->
+            <section id="admin-section" class="view-section" style="display: none;">
+                <div class="dashboard-header"
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h2>Campus Issues</h2>
+                    <div class="filters" style="display: flex; gap: 0.5rem;" id="admin-filters">
+                        <button class="btn btn-outline active" data-filter="all">All</button>
+                        <button class="btn btn-outline" data-filter="submitted">Unassigned</button>
+                    </div>
+                </div>
+
+                <!-- Admin Statistics Summary -->
+                <div id="admin-stats-container"
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                    <div class="glass-panel" style="padding: 1.5rem; text-align: center;">
+                        <span
+                            style="font-size: 0.875rem; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Total
+                            Problems</span>
+                        <strong id="stat-admin-total" style="font-size: 2rem; color: var(--primary-color);">0</strong>
+                    </div>
+                    <div class="glass-panel" style="padding: 1.5rem; text-align: center;">
+                        <span
+                            style="font-size: 0.875rem; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Unassigned</span>
+                        <strong id="stat-admin-unassigned" style="font-size: 2rem; color: var(--danger);">0</strong>
+                    </div>
+                    <div class="glass-panel" style="padding: 1.5rem; text-align: center;">
+                        <span
+                            style="font-size: 0.875rem; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Assigned
+                            / Progress</span>
+                        <strong id="stat-admin-assigned" style="font-size: 2rem; color: var(--warning);">0</strong>
+                    </div>
+                    <div class="glass-panel" style="padding: 1.5rem; text-align: center;">
+                        <span
+                            style="font-size: 0.875rem; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Resolved</span>
+                        <strong id="stat-admin-resolved" style="font-size: 2rem; color: var(--success);">0</strong>
+                    </div>
+                </div>
+
+                <div class="dashboard-content" id="admin-complaints-list" style="display: grid; gap: 1rem;">
+                    <!-- Cards will be populated by JS -->
+                </div>
+
+                <!-- Assignment Modal (Hidden) -->
+                <div id="assign-modal" class="glass-panel"
+                    style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 100; padding: 2.5rem; width: 90%; max-width: 450px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);">
+                    <h3 style="margin-bottom: 0.5rem;">Assign Maintenance Worker</h3>
+                    <p style="margin-bottom: 1.5rem; color: var(--text-secondary); font-size: 0.875rem;">Assigning task
+                        for complaint <strong style="color:var(--text-primary);">#<span
+                                id="assign-c-id"></span></strong></p>
+                    <div class="form-group" style="margin-bottom: 2rem;">
+                        <label>Select Available Worker</label>
+                        <select id="worker-select" style="width: 100%;" required>
+                            <option value="">Loading workers...</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 1rem;">
+                        <button class="btn btn-primary" style="flex: 1;" id="btn-confirm-assign">Assign Task</button>
+                        <button class="btn btn-outline" style="flex: 1;" id="btn-cancel-assign">Cancel</button>
+                    </div>
+                </div>
+                <!-- Modal Backdrop -->
+                <div id="modal-backdrop"
+                    style="display: none; position: fixed; inset: 0; background: rgba(255,255,255,0.7); z-index: 90; backdrop-filter: blur(4px);">
+                </div>
+            </section>
+
+            <!-- Worker Dashboard -->
+            <section id="worker-section" class="view-section" style="display: none;">
+                <div class="dashboard-header"
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h2>My Assigned Tasks</h2>
+                </div>
+
+                <!-- Worker Statistics Summary -->
+                <div id="worker-stats-container"
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                    <div class="glass-panel" style="padding: 1.5rem; text-align: center;">
+                        <span
+                            style="font-size: 0.875rem; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Total
+                            Problems</span>
+                        <strong id="stat-worker-total" style="font-size: 2rem; color: var(--primary-color);">0</strong>
+                    </div>
+                    <div class="glass-panel" style="padding: 1.5rem; text-align: center;">
+                        <span
+                            style="font-size: 0.875rem; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Pending</span>
+                        <strong id="stat-worker-pending" style="font-size: 2rem; color: var(--warning);">0</strong>
+                    </div>
+                    <div class="glass-panel" style="padding: 1.5rem; text-align: center;">
+                        <span
+                            style="font-size: 0.875rem; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Resolved</span>
+                        <strong id="stat-worker-resolved" style="font-size: 2rem; color: var(--success);">0</strong>
+                    </div>
+                </div>
+
+                <div class="dashboard-content" id="worker-assignments-list" style="display: grid; gap: 1rem;">
+                    <!-- Cards will be populated by JS -->
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Change Password Modal (Logged In) -->
+    <div id="change-pw-modal" class="glass-panel"
+        style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 100; min-width: 350px; padding: 2rem; box-shadow: var(--shadow-lg);">
+        <h3 style="margin-bottom: 1.5rem;">Change Password</h3>
+        <div id="change-pw-error" class="alert alert-error" style="display: none;"></div>
+        <div id="change-pw-success" class="alert"
+            style="display: none; background: rgba(34,197,94,0.1); color: var(--success); border: 1px solid rgba(34,197,94,0.2);">
+        </div>
+        <form id="form-change-pw">
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label for="cp-current">Current Password</label>
+                <input type="password" id="cp-current" required placeholder="Enter current password"
+                    style="width: 100%;">
+            </div>
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="cp-new">New Password</label>
+                <input type="password" id="cp-new" required placeholder="Enter new password" style="width: 100%;">
+            </div>
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1;" id="btn-submit-cp">Update
+                    Password</button>
+                <button type="button" class="btn btn-outline" style="flex: 1;"
+                    onclick="closeChangePasswordModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Main Application Logic -->
+    <script src="/static/js/app.js"></script>
+</body>
+
+</html>
